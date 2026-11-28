@@ -1,6 +1,6 @@
 # 5. Data and Information Requirements
 
-This data contract distinguishes immutable Ticket identity and Type ownership, common fields, versioned EAV metadata, typed custom values and historic field identity.
+This data contract distinguishes immutable Ticket identity and Type ownership, common fields, shared field identity, versioned EAV metadata and typed custom values.
 
 ## 5.1 Ticket Common Fields
 
@@ -16,11 +16,11 @@ This data contract distinguishes immutable Ticket identity and Type ownership, c
 
 ### TKT-DATA-003 — Schema lifecycle
 
-**Normative requirement.** Each EAV definition SHALL own monotonically increasing positive versions; versions SHALL have DRAFT, PUBLISHED, or RETIRED status and immutable schema-version identity. A definition MAY point to its current published version.
+**Normative requirement.** Each Ticket Type SHALL own monotonically increasing positive template versions, one ACTIVE snapshot and zero or more SUPERSEDED snapshots, each with immutable schema-version identity. Internal EAV lifecycle states are not a public Ticket API contract.
 
 ### TKT-DATA-004 — Typed values
 
-**Normative requirement.** Custom values SHALL be stored in typed EAV value fields rather than unvalidated arbitrary JSON, constrained by a field definition's UUID, key, data type, required flag and constraints.
+**Normative requirement.** Custom values SHALL be stored in typed EAV value fields rather than unvalidated arbitrary JSON, constrained by the registered field UUID and type plus the pinned template's key, required flag and constraints.
 
 ### TKT-DATA-005 — Field types and constraints
 
@@ -38,4 +38,8 @@ Input SHALL be checked against the field's type and supported constraints before
 
 ### TKT-DATA-006 — Historical identity
 
-**Normative requirement.** An EAV instance SHALL retain its `schema_definition_id` and `schema_version_id`. Query schema identity SHALL include effective runtime fields and their field/source identities to prevent binding predicates against incompatible templates.
+**Normative requirement.** An EAV instance SHALL retain its `schema_definition_id` and `schema_version_id`. Query schema identity SHALL include the registry snapshot and its typed field identities to prevent binding predicates against an incompatible registry snapshot.
+
+### TKT-DATA-007 — Registered field identity
+
+The Ticket registry SHALL persist each field's UUID, unique immutable key, immutable data type, default label and ACTIVE/ARCHIVED status. Template versions SHALL retain their registered field UUID and immutable key/type, as well as version-specific label, required flag and constraints. Registry lifecycle changes SHALL NOT rewrite historical metadata or typed EAV values. The initial v0 schema MAY change incompatibly; an automatic conversion or destructive migration of legacy template-local identities is not part of this contract.

@@ -14,11 +14,11 @@ Template immutability, common-field reservations, resource-owned authorization a
 
 ### TKT-CON-003 — Template invariants
 
-**Normative requirement.** Only DRAFT may be edited or published, and only PUBLISHED may be retired. A published field ID SHALL NOT be reassigned to a different key/type.
+**Normative requirement.** All public template snapshots SHALL be immutable. The system SHALL activate a new version and supersede the old version atomically; no client-managed draft or independent template retirement exists. A registered field UUID SHALL NOT be reassigned to a different key/type.
 
 ### TKT-CON-004 — Common field reservation
 
-**Normative requirement.** A custom template SHALL NOT redefine Ticket common field keys: `id`, `ticketTypeId`, `schemaInstanceId`, `title`, `status`, `createdBy`, `createdAt`, `updatedAt`, or `version`.
+**Normative requirement.** A registered field key SHALL be case-sensitive, at most 200 characters and match `[A-Za-z][A-Za-z0-9_]*`. The registry SHALL reject common or reserved Ticket keys: `id`, `ticketTypeId`, `templateVersionId`, `schemaInstanceId`, `title`, `status`, `createdBy`, `createdAt`, `updatedAt`, `version`, `customFields`, and Query Language keywords `const`, `if`, `else`, `return`, `in`, `true`, `false`, `null`, `all`, `any`, `none`, `len`, and `contains`. The default label SHALL be nonblank and at most 200 characters.
 
 ## 7.2 Security and Query
 
@@ -34,4 +34,8 @@ Template immutability, common-field reservations, resource-owned authorization a
 
 ### TKT-CON-007 — No automatic migration
 
-**Normative requirement.** Template changes SHALL NOT automatically revalidate/migrate existing Ticket instances against a newly published schema.
+**Normative requirement.** Template changes SHALL NOT automatically revalidate/migrate existing Ticket instances against a newly activated schema.
+
+### TKT-CON-008 — v0 contract boundary
+
+The shared registry replaces the template-local field creation contract. The v0 implementation SHALL NOT introduce a legacy API adapter or automatic historical-identity conversion to preserve the superseded contract. Any existing environment requiring data preservation across this breaking change needs a separately approved upgrade plan. This does not relax historical pinning within the new architecture.

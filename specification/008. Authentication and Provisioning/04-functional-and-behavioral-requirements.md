@@ -62,6 +62,26 @@ The installed managed resource set SHALL include the reserved `system` User whos
 
 OAuth client reconciliation SHALL compare the configured raw secret to the existing encoded secret safely. An unchanged matching encoded secret SHALL be preserved; a changed secret SHALL be encoded before persistence instead of being stored as plaintext.
 
+### AUTHN-FR-013 — Optional first Ticket
+
+On the first successful managed installation, Migration SHALL create one example Ticket when `taskmigo.migration.init-first-ticket` is true (default). The option SHALL be configurable using `TM_INIT_FIRST_TICKET` and Helm `migration.initFirstTicket`.
+
+The seed SHALL use the protected system User's initial creation outcome as the first-install signal and its persisted UUID as Ticket creator. It SHALL use the owning Ticket use cases, within the managed installation transaction and retry boundary. When disabled, it SHALL create none of the optional example resources while completing mandatory installation.
+
+The example SHALL consist of a shared optional STRING field `description` (label Description, no additional constraints), Type `task` (name Task) with an initial active template referencing that field, and one Ticket titled `Hello World! 👋` with status OPEN. Its description SHALL be:
+
+> Welcome to Taskmigo!
+>
+> Your workspace is ready. This is your first ticket, created automatically during installation.
+>
+> Feel free to edit this ticket, explore custom fields, create your own ticket types, and start organizing your work.
+>
+> Happy tasking!
+
+The installed System Operator and Administrator roles SHALL be permitted to update Tickets through the ordinary Ticket Request and Object Authorization checks; the example SHALL not require a special permission bypass. The default Basic User role SHALL not gain Ticket update permission from this seed.
+
+This data SHALL be ordinary Ticket data, not continuously managed installation state. Restarts, upgrades, edits, deletions and changing the option after first installation SHALL NOT restore or backfill it. Existing installations with the protected system User already present SHALL NOT be seeded, even when no Tickets exist. A failed seed SHALL roll back the installation transaction. Concurrent successful installation SHALL commit at most one example Ticket.
+
 ## 4.4 Security acceptance boundary
 
 Conformance requires live OAuth/HTTP integration tests exercising token claims, ACTIVE User checks, stale sessions, PKCE and redirect validation as well as reconciliation tests covering key stability, repeat execution, invalid references and secret handling. See [section 9](09-verification-validation-and-acceptance.md). Standard OAuth protocol errors remain distinct from Taskmigo API v0 errors.
