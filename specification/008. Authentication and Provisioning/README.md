@@ -1,7 +1,7 @@
 ---
 metadata:
   version: 0.3.0
-  changelog: Specify the optional first-install Ticket seed and its transaction and configuration boundaries.
+  changelog: Specify declarative first-install Ticket configuration, the independently optional example Ticket, and their transaction boundaries.
 ---
 
 # Authentication and Provisioning — Software Requirements Specification

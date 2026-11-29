@@ -13,7 +13,7 @@ Web owns protocol/security adaptation; Identity owns User status; Authorization 
 
 ## 8.2 Integration
 
-Web SHALL consult the published Identity service for account state. Web security SHALL delegate Request decision semantics to Authorization without importing its private persistence. Migration SHALL use provider-owned Identity and Authorization provisioning APIs and published Ticket use cases for optional first-install example data.
+Web SHALL consult the published Identity service for account state. Web security SHALL delegate Request decision semantics to Authorization without importing its private persistence. Migration SHALL use provider-owned Identity and Authorization provisioning APIs and published Ticket use cases for initial Ticket fields, Types and optional first-install example data.
 
 ## 8.3 Related SRSs
 

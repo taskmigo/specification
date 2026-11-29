@@ -64,11 +64,11 @@ OAuth client reconciliation SHALL compare the configured raw secret to the exist
 
 ### AUTHN-FR-013 — Optional first Ticket
 
-On the first successful managed installation, Migration SHALL create one example Ticket when `taskmigo.migration.init-first-ticket` is true (default). The option SHALL be configurable using `TM_INIT_FIRST_TICKET` and Helm `migration.initFirstTicket`.
+On the first successful managed installation, Migration SHALL initialize the declared shared Ticket fields and Ticket Types with their initial active templates independently of the example Ticket option. Migration SHALL create one example Ticket when `taskmigo.migration.init-first-ticket` is true (default). The option SHALL be configurable using `TM_INIT_FIRST_TICKET` and Helm `migration.initFirstTicket`.
 
-The seed SHALL use the protected system User's initial creation outcome as the first-install signal and its persisted UUID as Ticket creator. It SHALL use the owning Ticket use cases, within the managed installation transaction and retry boundary. When disabled, it SHALL create none of the optional example resources while completing mandatory installation.
+The seed SHALL use the protected system User's initial creation outcome as the first-install signal and its persisted UUID as Ticket creator. It SHALL use the owning Ticket use cases, within the managed installation transaction and retry boundary. When the option is disabled, Migration SHALL skip only the example Ticket while still initializing the declared shared fields and Types and completing mandatory installation.
 
-The example SHALL consist of a shared optional STRING field `description` (label Description, no additional constraints), Type `task` (name Task) with an initial active template referencing that field, and one Ticket titled `Hello World! 👋` with status OPEN. Its description SHALL be:
+The bundled installation resources SHALL declare a shared STRING field `description` (label Description) and Type `task` (name Task) with an initial active template referencing that field as optional with no additional constraints. Migration SHALL resolve field and Type references by their stable keys to their newly registered identities. The optional example SHALL be a Ticket of Type `task` titled `Hello World! 👋` with status OPEN. Its description SHALL be:
 
 > Welcome to Taskmigo!
 >

@@ -38,7 +38,7 @@ Acceptance SHALL cover code+PKCE grants, redirect allowlists, token principal cl
 
 ### AUTHN-VER-008 — Optional first-install Ticket
 
-**Verification objective.** Verify fresh enabled installation creates exactly one example Ticket and its field/Type with the specified content and creator; disabled installation creates none of the optional data and retains mandatory resources. Verify subsequent runs (including opt-in after an initial opt-out) neither duplicate nor restore data. Verify atomic rollback, concurrent installation and normal authorized read and update behavior. Exercise both installed privileged roles against the actual migration-provisioned Request and Object Authorization statements; do not use a permissive test-only policy. Verify a repeated installation preserves a successfully edited example.
+**Verification objective.** Verify fresh installation always creates the declared field and Type with an initial active template referencing the registered field. Verify enabled installation additionally creates exactly one example Ticket with the specified content and creator, whereas disabled installation creates no example Ticket and retains all other installation resources. Verify that two declared Types referencing the same field key share its registered identity. Verify subsequent runs (including opt-in after an initial opt-out) neither duplicate nor restore data. Verify atomic rollback, concurrent installation and normal authorized read and update behavior. Exercise both installed privileged roles against the actual migration-provisioned Request and Object Authorization statements; do not use a permissive test-only policy. Verify a repeated installation preserves a successfully edited example.
 
 ## 9.4 Evidence
 
