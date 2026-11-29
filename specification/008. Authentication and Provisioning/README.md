@@ -1,7 +1,7 @@
 ---
 metadata:
-  version: 0.2.0
-  changelog: Complete Authentication SRS rewrite covering OAuth profile, JWT principal claims, guarded sessions, managed installation and security acceptance.
+  version: 0.3.0
+  changelog: Specify declarative first-install Ticket configuration, the independently optional example Ticket, and their transaction boundaries.
 ---
 
 # Authentication and Provisioning — Software Requirements Specification
