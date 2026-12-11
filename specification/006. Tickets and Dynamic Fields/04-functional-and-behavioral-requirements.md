@@ -6,37 +6,33 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 
 ### TKT-FR-001 — Stable Type identity
 
-**Creation:** A Ticket Type SHALL be created with a unique immutable `key`, initial status `ACTIVE` and one dedicated EAV schema definition.
+**Creation:** A Ticket Type SHALL be created with a unique immutable `key`, initial status `ACTIVE` and an initial ACTIVE immutable template snapshot in the same transaction. Invalid fields SHALL leave neither Type nor initial template committed.
 
 **Permitted subsequent changes:** The Type's `name` and `status` (`ACTIVE` or `RETIRED`) MAY change through the defined update operation. Its UUID, key and schema-definition identity SHALL remain stable.
 
 ### TKT-FR-002 — Creation eligibility
 
-**Preconditions:** Creating a Ticket SHALL require both an `ACTIVE` Type and that Type's current `PUBLISHED` template.
+**Preconditions:** Creating a Ticket SHALL require both an `ACTIVE` Type and that Type's current `ACTIVE` template.
 
-**Failure boundary:** A `RETIRED` Type, missing current published template or unsuitable template version SHALL prevent Ticket creation. An implementation SHALL NOT fall back to a draft or retired template.
+**Failure boundary:** A `RETIRED` Type, missing active template or stale expected template version SHALL prevent Ticket creation. An implementation SHALL NOT fall back to a superseded template.
 
-### TKT-FR-003 — Draft creation
+### TKT-FR-003 — Atomic template creation
 
-**Required behavior:** Creating a new Type template draft SHALL allocate the next positive version number. Where a current template exists, the draft SHALL copy its field definitions. Where none exists, the draft SHALL begin with no fields.
+**Required behavior:** Creating a new template version SHALL accept the complete field set and the expected current version UUID. The system SHALL allocate the next positive version, validate every field and activate the new snapshot in the same transaction. Concurrent operations using the same expected version SHALL allow at most one successful activation; stale requests SHALL receive HTTP 409.
 
-**Important distinction:** Copying a template into a new DRAFT does not mutate previously published versions or historical Ticket instances.
+### TKT-FR-004 — Template field identity
 
-### TKT-FR-004 — Draft editing
+**Required behavior:** Every entry SHALL reference an existing ACTIVE registered field. Duplicate field references SHALL be rejected. The key and data type SHALL come from the registered identity. An omitted or null label override SHALL use the registry label at activation time. An invalid request SHALL leave the current and historical snapshots unchanged.
 
-**Required behavior:** Only a `DRAFT` template version SHALL accept complete field-set replacement. Each replacement entry SHALL be valid, and custom field keys SHALL not collide with reserved Ticket common-field names.
+### TKT-FR-005 — Snapshot lifecycle
 
-**Identity invariant:** A field identifier already published SHALL not be redefined with a different key or data type. An attempted invalid replacement SHALL fail without rewriting the published history.
+**Activation:** The initial and each subsequent version SHALL become ACTIVE at creation. The prior ACTIVE version SHALL transition to SUPERSEDED atomically when a new version is activated. Exactly one template SHALL be ACTIVE for each Ticket Type, including a retired Type. Neither snapshot's field set is mutable.
 
-### TKT-FR-005 — Publish and retire
-
-**Publish:** A `DRAFT` MAY transition to `PUBLISHED`; publishing SHALL set that version as the current template. Other starting states SHALL be rejected.
-
-**Retire:** A `PUBLISHED` version MAY transition to `RETIRED`; retiring a current version SHALL clear the Type's current-version pointer. Other starting states SHALL be rejected.
+**Retirement boundary:** Type retirement blocks new Ticket creation; template versions have no separate retirement or public draft operations.
 
 ### TKT-FR-006 — Historical template integrity
 
-**Required behavior:** The system SHALL retain published/retired template definitions for Tickets pinned to them. Replacing a draft, publishing a newer version or retiring a version SHALL NOT silently revalidate, migrate or rewrite existing Ticket field values.
+**Required behavior:** The system SHALL retain active and superseded template snapshots for Tickets pinned to them. Activating a newer version or retiring its Type SHALL NOT silently revalidate, migrate or rewrite existing Ticket field values.
 
 ## 4.2 Ticket Creation/Update
 
@@ -48,7 +44,7 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 
 ### TKT-FR-008 — Version pinning
 
-**Required behavior:** Each new Ticket SHALL store custom fields in an instance pinned to the Type's current `PUBLISHED` template version. Later Ticket read/update operations SHALL resolve the exact version of that stored instance rather than the Type's latest schema.
+**Required behavior:** Each new Ticket SHALL store custom fields in an instance pinned to the Type's current `ACTIVE` template version. A supplied expected template UUID SHALL match the active version or creation SHALL fail atomically. Later Ticket read/update operations SHALL resolve the exact version of that stored instance rather than the Type's latest schema.
 
 ### TKT-FR-009 — Custom-field validation
 
@@ -64,7 +60,7 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 
 ### TKT-FR-011 — Type-safe field identity
 
-**Required behavior:** During draft replacement, a missing `fieldId` MAY resolve to a prior identity only when key and type agree; otherwise a new UUID SHALL be created. An already published field ID SHALL never change its key/type mapping.
+**Required behavior:** The Ticket field registry SHALL assign one UUID per unique case-sensitive key. UUID, key and data type SHALL remain immutable from registration, even before attachment to a template. The same registered identity MAY appear in multiple Types and template versions. Concurrent duplicate registration SHALL yield one successful registration at most.
 
 ## 4.3 Query and Authorization
 
@@ -76,13 +72,11 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 
 ### TKT-FR-013 — Runtime query field snapshots
 
-**Global Ticket list:** Expose dynamic fields only when all eligible versions of a visible field key agree on schema definition, field identity and type.
+**Required behavior:** Ticket list, read and update SHALL resolve custom-field paths from one server-owned snapshot of the complete registry, including archived fields. Type scope restricts Ticket rows, not field availability. A registered field SHALL be queryable regardless of which template versions reference it.
 
-**Type-scoped list:** Resolve approved fields against the Type's relevant published/retired template history.
+**Missing values:** A Ticket without a field in its pinned template, or without a stored optional value, SHALL yield a missing value for that field. A comparison against a non-null literal SHALL NOT match a missing value, including inequality. Sorting SHALL place missing values last in either direction. Explicit null comparisons SHALL follow the shared Query Filtering and Object Authorization contracts.
 
-**Single Ticket read/update:** Resolve Object Authorization field paths against the exact stored pinned template version.
-
-**Safety rule:** Incompatible runtime contexts SHALL not be silently merged into a broader query schema.
+**Safety rule:** Client query and Object Authorization SHALL bind to the same request-owned registry snapshot. Unknown or unsupported fields SHALL fail validation rather than broaden access.
 
 ### TKT-FR-014 — Queryable custom types
 
@@ -92,10 +86,20 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 | `NUMBER`, `DATE`, `DATETIME` | EQ, NE, GT, GTE, LT, LTE | Yes      |
 | `BOOLEAN`, `UUID`, `ENUM`    | EQ, NE                   | No       |
 
-These capabilities SHALL be applied only when a corresponding runtime field is actually present in the resolved Query Schema. A custom-field response property alone does not make the field queryable.
+These capabilities SHALL be derived from the registered data type and remain available after template removal or field archive. All registered fields SHALL be nullable in the query schema because not every Ticket carries a value.
 
 ### TKT-FR-015 — No unapproved fields
 
-**Required behavior:** Only common fields registered in the operation Query Schema and unambiguous runtime custom fields SHALL be usable for filtering, sorting or Object Authorization. Unknown, ambiguous or incompatible fields SHALL cause validation/binding failure rather than unrestricted database execution.
+**Required behavior:** Only common fields registered in the operation Query Schema and registered custom fields SHALL be usable for filtering, sorting or Object Authorization. Unknown or unsupported fields SHALL cause validation/binding failure rather than unrestricted database execution.
 
 **Related contracts:** [Query Filtering](../004.%20Query%20Filtering/README.md) defines syntax and errors; [Authorization](../002.%20Authorization/README.md) defines Request/Object policy decisions.
+
+## 4.4 Shared field lifecycle
+
+### TKT-FR-016 — Field lifecycle
+
+A registered field SHALL begin ACTIVE. Its default label MAY change without modifying previously stored template metadata. An ACTIVE field MAY be archived; archive SHALL be terminal and SHALL NOT free its key for reuse. Archive SHALL NOT change existing active or superseded snapshots, their Tickets, stored values, or query/policy paths. Activation of a new version containing an archived field SHALL fail. An existing active template SHALL continue to validate new Tickets using its pinned field metadata until replaced.
+
+### TKT-FR-017 — Atomic field lifecycle
+
+Registration SHALL enforce key uniqueness in persistence. Concurrent archive and template activation SHALL preserve the identity and lifecycle invariants: a new activation SHALL NOT commit using a field archived before that operation completes. A conflicting operation SHALL fail atomically without modifying an existing template or Ticket.

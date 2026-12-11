@@ -4,8 +4,8 @@ Ticket owns its external behavior; internal EAV and JPA Query implement reusable
 
 ## 8.1 Owning Implementations
 
-- **Ticket domain/application:** Type lifecycle, common Ticket fields, API-facing use cases, version pinning.
-- **Internal EAV:** Schema version lifecycle, typed field metadata, typed field values, validation, query field catalog.
+- **Ticket domain/application:** Type lifecycle, common Ticket fields, shared field registration and lifecycle, stable query-field identity, API-facing use cases, version pinning.
+- **Internal EAV:** Schema version lifecycle, version-specific field metadata, typed field values, validation, typed query-field capabilities.
 - **Query:** Operation-scoped logical fields, compiler, sort and predicate model.
 - **Internal JPA Query:** Trusted JPA field binding and order specifications.
 - **Authorization:** Request/Object policies and compiled Object Authorization predicate.
@@ -17,7 +17,7 @@ Ticket owns its external behavior; internal EAV and JPA Query implement reusable
 
 ## 8.3 Operation Schema Ownership
 
-Ticket SHALL own list/read/update query schemas; the Web `TicketQueryFieldContextSource` SHALL select global, Type-scoped, or per-Ticket contexts based on the matched operation. The Query and EAV modules SHALL NOT import Ticket-specific domain models.
+Ticket SHALL own list/read/update query schemas; Web SHALL obtain one registry snapshot for each Ticket operation, independently of Type scope or Ticket identity. The Query and EAV modules SHALL NOT import Ticket-specific domain models.
 
 ## 8.4 Related Specifications
 

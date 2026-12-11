@@ -36,6 +36,10 @@ Acceptance SHALL cover code+PKCE grants, redirect allowlists, token principal cl
 
 **Verification objective.** Verify invalid references/duplicates fail, Serializable transaction prevents partial installation, and transient failures retry at most three times.
 
+### AUTHN-VER-008 — Optional first-install Ticket
+
+**Verification objective.** Verify fresh installation always creates the declared field and Type with an initial active template referencing the registered field. Verify enabled installation additionally creates exactly one example Ticket with the specified content and creator, whereas disabled installation creates no example Ticket and retains all other installation resources. Verify that two declared Types referencing the same field key share its registered identity. Verify subsequent runs (including opt-in after an initial opt-out) neither duplicate nor restore data. Verify atomic rollback, concurrent installation and normal authorized read and update behavior. Exercise both installed privileged roles against the actual migration-provisioned Request and Object Authorization statements; do not use a permissive test-only policy. Verify a repeated installation preserves a successfully edited example.
+
 ## 9.4 Evidence
 
 - [Migration tests](https://github.com/taskmigo/taskmigo/blob/9c1cd242fe4c5210fdd8dd88311e328a3784d0e1/server/apps/migration/src/test).
