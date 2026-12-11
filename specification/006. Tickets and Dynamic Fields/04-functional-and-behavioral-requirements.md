@@ -8,7 +8,7 @@ This chapter specifies the **observable Ticket, Ticket Type and Template behavio
 
 **Creation:** A Ticket Type SHALL be created with a unique immutable `key`, initial status `ACTIVE` and an initial ACTIVE immutable template snapshot in the same transaction. Invalid fields SHALL leave neither Type nor initial template committed.
 
-**Permitted subsequent changes:** The Type's `name` and `status` (`ACTIVE` or `RETIRED`) MAY change through the defined update operation. Its UUID, key and schema-definition identity SHALL remain stable.
+**Permitted subsequent changes:** The Type's `name`, `status` (`ACTIVE` or `RETIRED`), `color`, and `icon` MAY change through the defined update operation. Its UUID, key and schema-definition identity SHALL remain stable.
 
 ### TKT-FR-002 — Creation eligibility
 
@@ -103,3 +103,11 @@ A registered field SHALL begin ACTIVE. Its default label MAY change without modi
 ### TKT-FR-017 — Atomic field lifecycle
 
 Registration SHALL enforce key uniqueness in persistence. Concurrent archive and template activation SHALL preserve the identity and lifecycle invariants: a new activation SHALL NOT commit using a field archived before that operation completes. A conflicting operation SHALL fail atomically without modifying an existing template or Ticket.
+
+## 4.5 Ticket Type Appearance
+
+### TKT-FR-018 — Configurable Type appearance
+
+An authorized Ticket Type manager SHALL be able to select and change the Type's color and icon independently of its name, key, status, and template. All Tickets referencing that Type SHALL display the current Type appearance without rewriting Ticket data or template versions. Renaming or retiring the Type SHALL preserve appearance unless a valid appearance change is explicitly requested.
+
+Ticket List, Ticket Detail, Ticket Creation/type selection, and Ticket Type management SHALL present the Type name with its configured color and icon. Appearance SHALL remain independent of the workspace theme accent and SHALL retain readable text in light and dark modes at WCAG 2.2 AA contrast. Color alone SHALL NOT convey Type identity or workflow state. Where Type metadata is unavailable or not recognized by the client, the client SHALL display a neutral appearance with the available label and SHALL NOT infer a color or icon from the Type name or UUID.

@@ -1,7 +1,7 @@
 ---
 metadata:
-  version: 0.4.0
-  changelog: Define shared field identity, stable typed queries and atomic immutable template activation.
+  version: 0.5.0
+  changelog: Specify configurable Ticket Type appearance alongside the shared field registry and immutable template snapshots.
 ---
 
 <!-- markdownlint-disable MD041 -->
