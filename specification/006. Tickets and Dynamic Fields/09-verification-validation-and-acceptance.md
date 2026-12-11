@@ -40,6 +40,16 @@ Accept only objectively verifiable Ticket/Type/Template behavior: correct wire s
 
 **Verification objective.** Verify the Type list includes each current template with its fields and does not load each Type's schema individually. Compare generated OpenAPI success response schemas and expected error statuses against all applicable operations, including 409 conflicts for stale versions and duplicate field/Type keys.
 
+### TKT-VER-010 — Type appearance
+
+Verify the following against [TKT-API-012](03-external-interface-requirements.md#tkt-api-012--type-appearance) and [TKT-FR-018](04-functional-and-behavioral-requirements.md#tkt-fr-018--configurable-type-appearance):
+
+- Create a Type with explicit appearance; confirm the same values in create, list and read responses and after a new persistence transaction.
+- Create a Type without appearance; confirm neutral color and default icon. Patch one appearance property, then reset it explicitly; confirm the other property remains unchanged.
+- Submit an invalid color or icon with a valid name change; confirm HTTP 422 with `VALIDATION_ERROR` and no partial update. Confirm canonical normalization of fractional trailing zeros and rejection of out-of-range components, HEX wire values, alpha, and CSS injection. Attempt an unauthorized update; confirm the existing authorization failure and unchanged data.
+- Rename or retire a Type and activate a new template; confirm appearance is preserved and existing Ticket template identity and data are unchanged.
+- Verify the same configured name, color and icon across the Ticket List, Ticket Detail, creation/type selection and management views. Verify light and dark contrast, keyboard access to selectors, a neutral fallback for unavailable metadata and responsive layout.
+
 ## 9.2 Test Evidence
 
 - [Ticket API integration tests](https://github.com/taskmigo/taskmigo/blob/9c1cd242fe4c5210fdd8dd88311e328a3784d0e1/server/apps/web/src/test/java/io/taskmigo/web/api/v0/ticket/TicketApiIntegrationTest.java).

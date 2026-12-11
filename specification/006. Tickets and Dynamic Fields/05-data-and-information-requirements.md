@@ -10,7 +10,7 @@ This data contract distinguishes immutable Ticket identity and Type ownership, c
 
 ### TKT-DATA-002 — Ticket Type row
 
-**Normative requirement.** Ticket Type SHALL persist stable `id`, unique `type_key`, `name`, ACTIVE/RETIRED `status`, owning `schema_definition_id`, and timestamps.
+**Normative requirement.** Ticket Type SHALL persist stable `id`, unique `type_key`, `name`, ACTIVE/RETIRED `status`, owning `schema_definition_id`, and timestamps. The Type SHALL also persist nonnull `color` and `icon` using the values defined by [TKT-API-012](03-external-interface-requirements.md#tkt-api-012--type-appearance). Existing Types without appearance SHALL receive the create defaults. Appearance belongs to the Type, not a Ticket or template version.
 
 ## 5.2 Versioned EAV Schema
 
